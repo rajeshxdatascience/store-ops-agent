@@ -1,0 +1,306 @@
+{
+  "run_id": "20261217_180402",
+  "total_latency_ms": 14148.14,
+  "metadata": {},
+  "events": [
+    {
+      "timestamp": "2026-12-17T18:04:02.682143+00:00",
+      "event_type": "read_tool",
+      "name": "get_products",
+      "outputs": {
+        "count": 20
+      },
+      "latency_ms": 3.88
+    },
+    {
+      "timestamp": "2026-12-17T18:04:02.684927+00:00",
+      "event_type": "read_tool",
+      "name": "get_metrics",
+      "outputs": {
+        "count": 600
+      },
+      "latency_ms": 2.77
+    },
+    {
+      "timestamp": "2026-12-17T18:04:02.687091+00:00",
+      "event_type": "read_tool",
+      "name": "get_change_history",
+      "outputs": {
+        "count": 4
+      },
+      "latency_ms": 2.15
+    },
+    {
+      "timestamp": "2026-12-17T18:04:02.689038+00:00",
+      "event_type": "read_tool",
+      "name": "get_restock_orders",
+      "outputs": {
+        "count": 2
+      },
+      "latency_ms": 1.93
+    },
+    {
+      "timestamp": "2026-12-17T18:04:02.703926+00:00",
+      "event_type": "analysis",
+      "name": "analyze_store_data",
+      "outputs": {
+        "window": {
+          "baseline_range": "2026-11-01 to 2026-11-20",
+          "recent_range": "2026-11-21 to 2026-11-30"
+        },
+        "store_summary": {
+          "baseline_avg_daily_revenue": 16113.1,
+          "recent_avg_daily_revenue": 13173.4,
+          "revenue_change_pct": -18.24,
+          "baseline_avg_daily_views": 3923.8,
+          "recent_avg_daily_views": 3865.0,
+          "views_change_pct": -1.5
+        },
+        "flagged_issues": [
+          {
+            "product_id": "SKU-001",
+            "name": "AeroPod Pro Wireless Earbuds",
+            "status": "active",
+            "price": 139.0,
+            "unit_cost": 42.0,
+            "stock": 310,
+            "supplier_max_restock": 500,
+            "flags": [
+              "SHARP_REVENUE_DROP"
+            ],
+            "baseline_daily_revenue": 3063.2,
+            "recent_daily_revenue": 973.0,
+            "daily_revenue_delta": -2090.2,
+            "revenue_change_pct": -68.24,
+            "baseline_conv_rate_pct": 7.39,
+            "recent_conv_rate_pct": 1.66,
+            "recent_avg_daily_orders": 7.0,
+            "days_of_stock_remaining": 44.3,
+            "has_open_restock_order": false,
+            "open_restock_order": null,
+            "change_history": [
+              {
+                "id": "CHG-003",
+                "timestamp": "2026-11-20T06:00:00Z",
+                "product_id": "SKU-001",
+                "actor": "pricing_sync_bot",
+                "field": "price",
+                "old_value": "99.00",
+                "new_value": "139.00",
+                "note": "Automated margin rule sync"
+              }
+            ]
+          },
+          {
+            "product_id": "SKU-014",
+            "name": "ErgoStand Aluminum Laptop Riser",
+            "status": "hidden",
+            "price": 58.0,
+            "unit_cost": 18.0,
+            "stock": 240,
+            "supplier_max_restock": 500,
+            "flags": [
+              "HIDDEN_PRODUCT",
+              "SHARP_REVENUE_DROP"
+            ],
+            "baseline_daily_revenue": 1745.8,
+            "recent_daily_revenue": 168.2,
+            "daily_revenue_delta": -1577.6,
+            "revenue_change_pct": -90.37,
+            "baseline_conv_rate_pct": 8.21,
+            "recent_conv_rate_pct": 8.22,
+            "recent_avg_daily_orders": 2.9,
+            "days_of_stock_remaining": 82.8,
+            "has_open_restock_order": false,
+            "open_restock_order": null,
+            "change_history": [
+              {
+                "id": "CHG-004",
+                "timestamp": "2026-11-22T02:10:00Z",
+                "product_id": "SKU-014",
+                "actor": "catalog_import_v2",
+                "field": "status",
+                "old_value": "active",
+                "new_value": "hidden",
+                "note": "Bulk catalog import"
+              }
+            ]
+          },
+          {
+            "product_id": "SKU-019",
+            "name": "Braided USB-C Cable 2m",
+            "status": "active",
+            "price": 18.0,
+            "unit_cost": 6.0,
+            "stock": 0,
+            "supplier_max_restock": 600,
+            "flags": [
+              "OUT_OF_STOCK",
+              "SHARP_REVENUE_DROP"
+            ],
+            "baseline_daily_revenue": 213.3,
+            "recent_daily_revenue": 117.0,
+            "daily_revenue_delta": -96.3,
+            "revenue_change_pct": -45.15,
+            "baseline_conv_rate_pct": 8.41,
+            "recent_conv_rate_pct": 4.21,
+            "recent_avg_daily_orders": 6.5,
+            "days_of_stock_remaining": 0.0,
+            "has_open_restock_order": true,
+            "open_restock_order": {
+              "id": "RO-002",
+              "product_id": "SKU-019",
+              "quantity": 300,
+              "unit_cost": 6.0,
+              "total_cost": 1800.0,
+              "status": "open",
+              "created_at": "2026-11-26T10:00:00Z",
+              "reason": "Out-of-stock replenishment already in transit"
+            },
+            "change_history": []
+          },
+          {
+            "product_id": "SKU-008",
+            "name": "Luma Desk Lamp Pro",
+            "status": "active",
+            "price": 74.0,
+            "unit_cost": 28.0,
+            "stock": 105,
+            "supplier_max_restock": 400,
+            "flags": [
+              "URGENT_STOCKOUT_RISK"
+            ],
+            "baseline_daily_revenue": 2556.7,
+            "recent_daily_revenue": 2582.6,
+            "daily_revenue_delta": 25.9,
+            "revenue_change_pct": 1.01,
+            "baseline_conv_rate_pct": 8.03,
+            "recent_conv_rate_pct": 7.93,
+            "recent_avg_daily_orders": 34.9,
+            "days_of_stock_remaining": 3.0,
+            "has_open_restock_order": false,
+            "open_restock_order": null,
+            "change_history": []
+          }
+        ]
+      },
+      "latency_ms": 14.87
+    },
+    {
+      "timestamp": "2026-12-17T18:04:09.682439+00:00",
+      "event_type": "llm_plan",
+      "name": "gemini_error_fallback",
+      "outputs": {
+        "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+        "fallback_plan": {
+          "diagnosis_summary": "Deterministic fallback diagnosis generated from pandas analysis.",
+          "root_causes": [
+            "SKU-001 (AeroPod Pro Wireless Earbuds): flags=['SHARP_REVENUE_DROP'], daily_rev_delta=$-2090.2",
+            "SKU-014 (ErgoStand Aluminum Laptop Riser): flags=['HIDDEN_PRODUCT', 'SHARP_REVENUE_DROP'], daily_rev_delta=$-1577.6",
+            "SKU-019 (Braided USB-C Cable 2m): flags=['OUT_OF_STOCK', 'SHARP_REVENUE_DROP'], daily_rev_delta=$-96.3",
+            "SKU-008 (Luma Desk Lamp Pro): flags=['URGENT_STOCKOUT_RISK'], daily_rev_delta=$25.9"
+          ],
+          "proposed_actions": [
+            {
+              "action": "update_price",
+              "product_id": "SKU-001",
+              "value": 99.0,
+              "reason": "Revert price hike from $139.00 back to $99.00 to recover conversion."
+            },
+            {
+              "action": "update_status",
+              "product_id": "SKU-014",
+              "value": "active",
+              "reason": "Restore visibility for SKU-014; currently hidden with 240 units in stock."
+            },
+            {
+              "action": "create_restock_order",
+              "product_id": "SKU-008",
+              "value": 300,
+              "reason": "Only 3.0 days of stock remaining (105 units)."
+            }
+          ]
+        }
+      },
+      "latency_ms": 6977.34
+    },
+    {
+      "timestamp": "2026-12-17T18:04:13.297000+00:00",
+      "event_type": "human_approval",
+      "name": "cli_prompt",
+      "outputs": {
+        "approved": true
+      }
+    },
+    {
+      "timestamp": "2026-12-17T18:04:13.306905+00:00",
+      "event_type": "write_tool",
+      "name": "update_price",
+      "inputs": {
+        "product_id": "SKU-001",
+        "new_price": 99.0,
+        "reason": "Revert price hike from $139.00 back to $99.00 to recover conversion."
+      },
+      "outputs": {
+        "action": "update_price",
+        "product_id": "SKU-001",
+        "status": "verified",
+        "attempts": 2,
+        "old_price": 139.0,
+        "new_price": 99.0,
+        "message": "Price updated and verified for SKU-001: $139.00 -> $99.00 (attempts: 2)."
+      },
+      "latency_ms": 9.73,
+      "policy_decision": {
+        "allowed": true,
+        "rule": "passed_all_checks",
+        "reason": "Allowed: $139.00 -> $99.00 (-28.8%) meets all pricing policies."
+      }
+    },
+    {
+      "timestamp": "2026-12-17T18:04:16.819342+00:00",
+      "event_type": "write_tool",
+      "name": "update_status",
+      "inputs": {
+        "product_id": "SKU-014",
+        "new_status": "active",
+        "reason": "Restore visibility for SKU-014; currently hidden with 240 units in stock."
+      },
+      "outputs": {
+        "action": "update_status",
+        "product_id": "SKU-014",
+        "status": "verified",
+        "old_status": "hidden",
+        "expected_status": "active",
+        "observed_status": "active",
+        "message": "Status updated and verified for SKU-014: hidden -> active."
+      },
+      "latency_ms": 3512.19
+    },
+    {
+      "timestamp": "2026-12-17T18:04:16.826691+00:00",
+      "event_type": "write_tool",
+      "name": "create_restock_order",
+      "inputs": {
+        "product_id": "SKU-008",
+        "quantity": 300,
+        "reason": "Only 3.0 days of stock remaining (105 units)."
+      },
+      "outputs": {
+        "action": "create_restock_order",
+        "product_id": "SKU-008",
+        "status": "verified",
+        "order_id": "RO-003",
+        "quantity": 300,
+        "total_cost": 8400.0,
+        "message": "Restock order RO-003 created for SKU-008: 300 units ($8400.00)."
+      },
+      "latency_ms": 7.31,
+      "policy_decision": {
+        "allowed": true,
+        "rule": "passed_all_checks",
+        "reason": "Allowed: restock quantity 300 is within supplier limit (400)."
+      }
+    }
+  ]
+}

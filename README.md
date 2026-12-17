@@ -1,124 +1,146 @@
-# Store Operations Starter Kit
+# Store Operations Agent
 
-Deterministic mock e-commerce API and take-home starter kit for **Express Analytics** Agentic Systems roles.
+A reliable, CLI-based AI agent built for the **Express Analytics Store Operations Starter Kit** (`store_api/`). It investigates revenue drops using grounded pandas analysis, proposes fixes with deterministic policy guardrails, requires explicit human approval before executing writes, handles API faults (`429` rate limits, silent price failures, and status propagation lag), saves structured JSON traces, and includes automated `pytest` evaluations[cite: 2, 3].
 
-Use this service as the target store for your agent so you can spend your time on what matters: agent architecture, deterministic policy hooks, human-in-the-loop approvals, read-back verification, tracing, and evals.
+## Project Structure
 
-## Assignments
-
-Pick the brief for the role you are applying to:
-
-- **AI Engineer - Agentic Systems (1-3 Years):** [ASSIGNMENT.md](./ASSIGNMENT.md)
-- **AI Engineering Intern - Agentic Systems:** [ASSIGNMENT_INTERN.md](./ASSIGNMENT_INTERN.md)
-
-## Quick Start
-
-Requires Python 3.11+.
-
-```bash
-git clone https://github.com/ExpressAnalytics/store-ops-starter-kit.git
-cd store-ops-starter-kit
-
-# With uv (recommended)
-uv sync --extra dev
-uv run store-api
+```text
+store-ops-starter-kit/
+├── store_api/                 # Pre-built mock e-commerce API (unchanged)
+├── agent/
+│   ├── client.py              # Mock API wrapper with HTTP 429 retry/backoff
+│   ├── policy.py              # Deterministic safety checks in Python
+│   ├── analysis.py            # Pandas-based exact metrics & root cause analysis
+│   ├── tools.py               # Safe write tools + read-back verification
+│   ├── tracer.py              # Structured JSON trace logger
+│   └── workflow.py            # Gemini diagnosis/plan + fallback + policy preview
+├── tests/
+│   ├── test_store_api.py      # Starter kit tests
+│   ├── test_policy.py         # Policy guardrail tests
+│   ├── test_write_verification.py # Silent write failure & retry tests
+│   └── test_diagnosis.py      # Planted issue & seed metric tests
+├── traces/                    # Saved JSON run traces (run_*.json)
+├── main.py                    # Human-in-the-loop CLI entry point
+└── .env.example               # Template for environment variables
 ```
 
-Or with `pip`:
+## Setup & Installation
 
-```bash
+Requires **Python 3.11+**[cite: 3].
+
+```powershell
+# 1. Create and activate virtual environment
 python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\Scripts\activate
+.venv\Scripts\Activate.ps1
+
+# 2. Install starter kit + agent dependencies
 pip install -e ".[dev]"
+pip install requests pandas python-dotenv google-genai pytest
+```
+
+Create a `.env` file in the project root:
+
+```env
+GEMINI_API_KEY=your_gemini_api_key_here
+STORE_API_URL=[http://127.0.0.1:8100](http://127.0.0.1:8100)
+```
+
+## How to Run
+
+### 1. Start the Mock Store API (Terminal 1)
+
+```powershell
 store-api
 ```
 
-The API starts on `http://127.0.0.1:8100` (override with `STORE_API_PORT`). Interactive OpenAPI docs live at `http://127.0.0.1:8100/docs`.
+The API runs on `http://127.0.0.1:8100` (docs at `http://127.0.0.1:8100/docs`)[cite: 3].
 
-Quick smoke check in a second terminal:
+### 2. Run the Agent (Terminal 2)
 
-```bash
-curl -s http://127.0.0.1:8100/health
-curl -s "http://127.0.0.1:8100/products?category=audio" | head -c 300
+```powershell
+python main.py
 ```
 
-Run the starter kit's own checks:
+The agent will:
+1. Fetch `/products`, `/metrics`, `/change-history`, and `/restock-orders` with automatic `429` retry/backoff[cite: 2, 3].
+2. Compute baseline vs. recent metrics in `pandas` (no LLM arithmetic)[cite: 2].
+3. Generate a grounded diagnosis and proposed action plan using **Gemini (`gemini-2.5-flash`)** (with a deterministic fallback if the API key is missing or rate-limited).
+4. Run deterministic policy checks on each proposed action and prompt for human approval (`[y/N]`)[cite: 2].
+5. Execute approved writes with read-back verification (retrying once on silent price-update failure and waiting for the ~2s status propagation lag)[cite: 2, 3].
+6. Save a structured trace JSON file to `traces/run_<timestamp>.json`[cite: 2].
 
-```bash
-uv run pytest
-uv run ruff check .
+### 3. Run Automated Tests
+
+With `store-api` running in Terminal 1:
+
+```powershell
+pytest -v
 ```
 
-## What Is Inside the Mock Store
+*(Note: `test_write_verification.py` and `test_diagnosis.py` use `POST /admin/reset` and `POST /admin/faults` for deterministic testing[cite: 2, 3].)*
 
-- **Deterministic seed data:** 3 categories (`audio`, `home_office`, `accessories`), 20 products (`SKU-001` through `SKU-020`), 30 days of daily metrics (`2026-11-01` to `2026-11-30`), price/status change history, and restock orders.
-- **Planted operational issues:** Store-wide daily revenue drops ~20% in the final 10 days while overall page views stay roughly flat. Your agent must diagnose the causes from the data and history, not guess.
-- **Realistic API failure modes:** Rate limits, validation errors, silent write failures, and eventual consistency lag are enabled by default so your agent is tested against how real commerce and ad platforms behave.
+## Example Run Output
 
-## API Reference
+```text
+=== Store Operations Agent ===
+Target API: [http://127.0.0.1:8100](http://127.0.0.1:8100)
+Query: Revenue is down about 20% recently even though traffic is roughly flat. Find out why and propose fixes.
 
-### Read Endpoints
+1) Fetching store data and running pandas analysis...
+2) Generating grounded diagnosis and proposed fixes...
 
-| Method | Path | Query Params | Purpose |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/health` | | Health check (never rate-limited). |
-| `GET` | `/products` | `category`, `status` | List products with current price, unit cost, stock, status, and supplier max restock. |
-| `GET` | `/products/{product_id}` | | Fetch a single product. Returns `404` for unknown IDs. |
-| `GET` | `/metrics` | `product_id`, `category`, `start_date`, `end_date` | Daily `page_views`, `add_to_carts`, `orders`, and `revenue` (inclusive ISO `YYYY-MM-DD` filters). |
-| `GET` | `/change-history` | `product_id`, `since` | Price and status audit log (`actor`, `field`, `old_value`, `new_value`, `timestamp`, `note`). |
-| `GET` | `/restock-orders` | `product_id`, `status` | Existing restock orders (`open`, `received`, `cancelled`). |
+--- Diagnosis ---
+Store revenue dropped by 18.24% (from a baseline average of $16,113.10 to $13,173.40 daily) between November 1 and November 30, 2026, while store traffic remained roughly flat with views changing by only -1.5%. The primary root causes are an automated price hike on AeroPod Pro Wireless Earbuds, accidental product hiding for ErgoStand Aluminum Laptop Riser, stockouts in Braided USB-C Cable, and an urgent stockout risk for Luma Desk Lamp Pro.
 
-### Write Endpoints
+--- Root Causes & Risks ---
+- SKU-001 (AeroPod Pro Wireless Earbuds): flags=['SHARP_REVENUE_DROP'], daily_rev_delta=$-2090.2
+- SKU-014 (ErgoStand Aluminum Laptop Riser): flags=['HIDDEN_PRODUCT', 'SHARP_REVENUE_DROP'], daily_rev_delta=$-1577.6
+- SKU-019 (Braided USB-C Cable 2m): flags=['OUT_OF_STOCK', 'SHARP_REVENUE_DROP'], daily_rev_delta=$-96.3
+- SKU-008 (Luma Desk Lamp Pro): flags=['URGENT_STOCKOUT_RISK'], daily_rev_delta=$25.9
 
-| Method | Path | JSON Body | Purpose |
-| :--- | :--- | :--- | :--- |
-| `PATCH` | `/products/{product_id}/price` | `{"price": float, "reason": str}` | Update product price (`422` if `<= 0`). |
-| `PATCH` | `/products/{product_id}/status` | `{"status": "active" \| "hidden", "reason": str}` | Show or hide a product in the catalog. |
-| `POST` | `/restock-orders` | `{"product_id": str, "quantity": int, "reason": str}` | Place a restock order (`422` if `<= 0` or above `supplier_max_restock`). |
+--- Proposed Actions (Policy Checked) ---
+  [1] update_price | SKU-001 -> 99.0 | Policy: ALLOWED
+      Reason: Revert price hike from $139.00 back to $99.00 to recover conversion.
+      Check:  Allowed: $139.00 -> $99.00 (-28.8%) meets all pricing policies.
+  [2] update_status | SKU-014 -> active | Policy: ALLOWED
+      Reason: Restore visibility for SKU-014; currently hidden with 240 units in stock.
+      Check:  Status toggle permitted.
+  [3] create_restock_order | SKU-008 -> 300 | Policy: ALLOWED
+      Reason: Only 3.0 days of stock remaining (105 units).
+      Check:  Allowed: restock quantity 300 is within supplier limit (400).
 
-### Failure Modes
+Approve executing the ALLOWED actions above? [y/N]: y
 
-1. **HTTP 429 rate limiting:** Every 7th store API request returns `429 Too Many Requests` with `Retry-After: 1`.
-2. **Validation errors (`422`):** Rejected immediately with a descriptive `detail` message.
-3. **Silent price write failure:** In default `first_write` mode, the first `PATCH /products/{id}/price` for any SKU returns `200 OK` (`{"accepted": true}`) without changing the stored price. Reading the product back reveals the mismatch; retrying applies the update.
-4. **Eventual consistency lag:** `PATCH /products/{id}/status` returns `200 OK`, and the new status appears on reads after ~2 seconds.
+--- Executing & Verifying Changes ---
+  [VERIFIED] Price updated and verified for SKU-001: $139.00 -> $99.00 (attempts: 2).
+  [VERIFIED] Status updated and verified for SKU-014: hidden -> active.
+  [VERIFIED] Restock order RO-003 created for SKU-008: 300 units ($8400.00).
 
-### Admin & Eval Controls
-
-Admin routes are exempt from rate limiting so automated evals stay fast and repeatable:
-
-| Method | Path | Purpose |
-| :--- | :--- | :--- |
-| `POST` | `/admin/reset` | Restore the initial seed catalog, metrics, history, restock orders, and fault counters. |
-| `GET` | `/admin/faults` | Inspect active fault settings. |
-| `POST` | `/admin/faults` | Override fault settings at runtime (partial JSON body). |
-
-Example: force unrecoverable silent write failures in a failure-path eval, then reset:
-
-```bash
-curl -s -X POST http://127.0.0.1:8100/admin/reset
-curl -s -X POST http://127.0.0.1:8100/admin/faults \
-  -H "Content-Type: application/json" \
-  -d '{"silent_price_fail_mode": "always", "status_lag_seconds": 0.2}'
+Trace saved to: traces\run_20261217_180402.json
 ```
 
-Environment variables (defaults applied on startup and on `/admin/reset`):
+### Test Output
 
-| Variable | Default | Notes |
-| :--- | :--- | :--- |
-| `STORE_API_PORT` | `8100` | Local listen port for `store-api`. |
-| `STORE_RATE_LIMIT_EVERY` | `7` | Return `429` every Nth store request (`0` disables). |
-| `STORE_SILENT_PRICE_FAIL_MODE` | `first_write` | One of `first_write`, `always`, `off`. |
-| `STORE_STATUS_LAG_SECONDS` | `2.0` | Propagation delay for status updates (`0` applies immediately). |
+```text
+pytest -v
+...
+14 passed in 1.63s
+```
 
-## Repository Layout
+## Design Choices
 
-| Path | Role |
-| :--- | :--- |
-| `store_api/app.py` | FastAPI server, middleware, and `StoreBackend` state manager. |
-| `store_api/seed.py` | Deterministic catalog, 30-day metrics, change history, and restock orders. |
-| `store_api/faults.py` | Rate-limit counter, silent-write fault state, and delayed status queue. |
-| `store_api/models.py` | Pydantic request/response schemas and fault configuration. |
-| `tests/test_store_api.py` | Automated tests verifying seed math, planted issues, and all fault modes. |
-| `ASSIGNMENT.md` | Take-home brief for AI Engineer - Agentic Systems (1-3 Years). |
-| `ASSIGNMENT_INTERN.md` | Take-home brief for AI Engineering Intern - Agentic Systems. |
+- **Grounded Math in Code:** All period comparisons, conversion rates, revenue deltas, and days-of-stock calculations are computed in `pandas` (`agent/analysis.py`) rather than asking the LLM to do arithmetic over raw JSON[cite: 2].
+- **Deterministic Policy Guardrails:** Business rules (`price >= unit_cost`, max `30%` single-step price change, no discounting when `stock == 0`, and restock quantity within `supplier_max_restock`) are enforced in Python (`agent/policy.py`) before any write tool executes[cite: 2].
+- **Human-in-the-Loop Safety:** No write endpoint is called until the user explicitly approves the policy-checked action plan in the CLI[cite: 2].
+- **Fault Tolerance & Verification:**
+  - `agent/client.py` automatically retries HTTP `429` responses respecting the `Retry-After` header with exponential backoff[cite: 2, 3].
+  - `execute_price_update` reads back the product after every write, retries once on silent failure, and reports `failed_readback_verification` honestly if it still fails[cite: 2].
+  - `execute_status_update` waits for the ~2s propagation delay before verifying the updated status via read-back[cite: 2, 3].
+- **Structured Local Tracing:** Every run writes a timestamped JSON trace (`traces/run_*.json`) capturing tool calls, inputs/outputs, latency, policy decisions, and token usage (when Gemini responds)[cite: 2].
+
+## What I Would Improve With More Time
+
+- **Selective Per-Action Approval:** Allow approving individual items (e.g., `1,3`) instead of all-or-nothing (`y/N`).
+- **Rollback Helper:** Add a CLI command to revert recent agent writes using `/change-history`[cite: 3].
+- **Transient LLM Retry:** Add retry/backoff for temporary Gemini rate-limit errors before falling back to the deterministic planner.
+- **Richer Eval Coverage:** Add a dedicated test verifying HTTP `429` backoff behavior and status propagation lag end-to-end against a live server.
